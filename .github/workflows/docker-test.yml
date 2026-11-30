@@ -1,5 +1,6 @@
 
-name: SCAM-X Docker Build
+
+name: SCAM-X Docker Test
 
 on:
   push:
@@ -8,7 +9,7 @@ on:
     branches: [main]
 
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
 
     steps:
@@ -17,3 +18,13 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t scam-x .
+
+      - name: Start container
+        run: docker run -d --name scam-x-test -p 3000:80 scam-x
+
+      - name: Test website response
+        run: curl --fail http://localhost:3000
+
+      - name: Stop container
+        if: always()
+        run: docker stop scam-x-test || true
